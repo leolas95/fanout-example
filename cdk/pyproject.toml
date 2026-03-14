@@ -1,0 +1,14 @@
+[project]
+name = "cdk"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.10.20"
+dependencies = [
+    "aws-cdk-lib==2.181.1",
+    "constructs>=10.0.0,<11.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==6.2.5",
+]

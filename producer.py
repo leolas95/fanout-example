@@ -1,10 +1,25 @@
+import os
+from typing import Literal
+
+import boto3
 import uvicorn
+from dotenv import load_dotenv
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from db import get_db, init_producer_db
 
+load_dotenv()
 app = FastAPI(title="Producer")
+
+sns = boto3.client("sns")
+
+TOPIC_ARNS = {
+    "topic1": os.environ["TOPIC1_ARN"],
+    "topic2": os.environ["TOPIC2_ARN"],
+    "topic3": os.environ["TOPIC3_ARN"],
+}
 
 
 @app.on_event("startup")
@@ -14,6 +29,7 @@ def startup():
 
 class MessageIn(BaseModel):
     content: str
+    topic: Literal["topic1", "topic2", "topic3"]
 
 
 @app.post("/messages", status_code=201)
@@ -25,6 +41,12 @@ def create_message(body: MessageIn):
         row = conn.execute(
             "SELECT * FROM outbox WHERE id = ?", (cursor.lastrowid,)
         ).fetchone()
+
+    sns.publish(
+        TopicArn=TOPIC_ARNS[body.topic],
+        Message=body.content,
+    )
+
     return dict(row)
 
 
