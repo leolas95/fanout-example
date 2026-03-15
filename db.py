@@ -39,8 +39,7 @@ def init_consumer_db():
         conn.execute("""
             CREATE TABLE IF NOT EXISTS consumed_messages (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                message_id INTEGER NOT NULL,
-                status TEXT NOT NULL DEFAULT 'processed',
+                idempotency_key VARCHAR NOT NULL,
                 consumed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
